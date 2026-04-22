@@ -76,11 +76,20 @@
 
         .brand {
             padding: 30px 20px; font-size: 1.6rem; font-weight: 900;
-            border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        
+        .brand-text {
             background: linear-gradient(45deg, var(--primary), #fff);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             letter-spacing: 1px;
         }
+
+        .close-mobile-btn {
+            display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; transition: 0.2s;
+        }
+        .close-mobile-btn:hover { color: var(--danger); }
 
         .nav-links { list-style: none; padding: 20px 0; flex: 1; overflow-y: auto;}
         .nav-links li {
@@ -103,12 +112,22 @@
         .btn-fill { background: var(--primary); color: #fff; border: none; }
         .btn-fill:hover { background: var(--primary-dark); }
 
+        /* تعديل جوهري هنا: إزالة width: 100% لتجنب الـ Overflow */
         .main-wrapper { 
             flex: 1; display: flex; flex-direction: column; height: 100vh;
-            margin-right: var(--sidebar-width); transition: var(--transition); width: 100%;
+            margin-right: var(--sidebar-width); transition: var(--transition);
         }
         .sidebar.collapsed ~ .main-wrapper { margin-right: 0; }
         
+        .mobile-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 15; backdrop-filter: blur(2px);
+            display: none; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .mobile-overlay.active {
+            display: block; opacity: 1;
+        }
+
         .top-nav {
             height: var(--header-height); background: var(--bg-card); display: flex; justify-content: space-between; align-items: center;
             padding: 0 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.03); z-index: 10;
@@ -299,10 +318,10 @@
         /* --- الشاشات المتوسطة (الأجهزة اللوحية - Tablets) --- */
         @media (max-width: 992px) {
             .charts-grid {
-                grid-template-columns: 1fr; /* جعل الرسوم البيانية تحت بعضها */
+                grid-template-columns: 1fr;
             }
             .form-grid {
-                grid-template-columns: 1fr; /* جعل حقول الإدخال تحت بعضها */
+                grid-template-columns: 1fr;
             }
             .input-group.full, .btn-submit {
                 grid-column: span 1;
@@ -314,116 +333,63 @@
 
         /* --- الشاشات الصغيرة (الهواتف الذكية - Mobile) --- */
         @media (max-width: 768px) {
-            /* 1. إصلاح القائمة الجانبية (Sidebar) */
             .sidebar {
-                transform: translateX(100%); /* إخفاء القائمة افتراضياً في الهاتف */
+                transform: translateX(100%);
                 z-index: 1000;
                 box-shadow: -5px 0 25px rgba(0,0,0,0.5);
             }
             .sidebar:not(.collapsed) {
-                transform: translateX(0); /* إظهار القائمة عند الضغط على الزر */
+                transform: translateX(0);
             }
             .main-wrapper {
-                margin-right: 0 !important; /* إعطاء المساحة كاملة للمحتوى */
+                margin-right: 0 !important;
                 width: 100%;
             }
-
-            /* 2. إصلاح الهيدر (Top Nav) */
-            .top-nav {
-                padding: 10px 15px;
-                height: auto;
-                flex-direction: column; /* ترتيب العناصر فوق بعضها */
-                gap: 15px;
-                align-items: stretch;
-            }
-            .nav-right, .nav-left {
-                width: 100%;
+            .brand {
                 justify-content: space-between;
             }
-
-            /* 3. تصغير أداة البومودورو لتناسب الهاتف */
-            .pomo-tabs, #cycleDots, .pomo-divider {
-                display: none; /* إخفاء النصوص والنقاط الجانبية لتوفير المساحة */
-            }
-            .pomodoro-island {
-                height: 45px;
-                border-radius: 20px;
-                flex: 1;
-                margin-left: 10px;
-            }
-            .timer-display {
-                font-size: 1.2rem;
-                min-width: 50px;
-            }
-            .timer-btn {
-                width: 32px;
-                height: 32px;
-                font-size: 0.8rem;
+            .close-mobile-btn {
+                display: block; 
             }
 
-            /* 4. تعديلات عامة للمحتوى */
-            .content-area {
-                padding: 15px;
+            .top-nav {
+                padding: 10px 15px; height: auto; flex-direction: column; gap: 15px; align-items: stretch;
             }
-            .glass-card {
-                padding: 15px;
-            }
-            .stats-grid {
-                grid-template-columns: 1fr 1fr; /* كارتين في كل صف بدل 4 */
-            }
-
-            /* 5. إصلاح شريط أدوات المكتبة (Library Toolbar) */
-            .toolbar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .search-box {
-                width: 100%;
-                min-width: unset;
-            }
-            .filters {
-                justify-content: center;
-            }
-
-            /* 6. إصلاح النوافذ المنبثقة (Modals) */
-            .task-modal {
-                width: 95%;
-                padding: 20px;
-            }
-            .image-controls {
-                width: 90%;
-                justify-content: space-around;
-                flex-wrap: wrap;
-                top: 10px;
-            }
-
-            /* 7. إصلاح الكانبان */
-            .kanban-column {
-                min-width: 280px; /* ضمان عدم ضغط الأعمدة بشكل مشوه */
-            }
+            .nav-right, .nav-left { width: 100%; justify-content: space-between; }
+            .pomo-tabs, #cycleDots, .pomo-divider { display: none; }
+            .pomodoro-island { height: 45px; border-radius: 20px; flex: 1; margin-left: 10px; }
+            .timer-display { font-size: 1.2rem; min-width: 50px; }
+            .timer-btn { width: 32px; height: 32px; font-size: 0.8rem; }
             
-            /* تصغير العناوين */
-            #pageTitle {
-                font-size: 1.2rem;
-            }
+            .content-area { padding: 15px; }
+            .glass-card { padding: 15px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .search-box { width: 100%; min-width: unset; }
+            .filters { justify-content: center; }
+            
+            .task-modal { width: 95%; padding: 20px; }
+            .image-controls { width: 90%; justify-content: space-around; flex-wrap: wrap; top: 10px; }
+            
+            .kanban-column { min-width: 280px; }
+            #pageTitle { font-size: 1.2rem; }
         }
 
         /* --- الهواتف الصغيرة جداً --- */
         @media (max-width: 480px) {
-            .stats-grid {
-                grid-template-columns: 1fr; /* كارت واحد في كل صف */
-            }
-            .audio-record-container {
-                flex-direction: column;
-                align-items: stretch;
-            }
+            .stats-grid { grid-template-columns: 1fr; }
+            .audio-record-container { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
 <body>
 
-    <aside class="sidebar" id="sidebar">
-        <div class="brand"><i class="fa-solid fa-gem"></i> الماسية</div>
+    <aside class="sidebar collapsed" id="sidebar">
+        <div class="brand">
+            <span class="brand-text"><i class="fa-solid fa-gem"></i> الماسية</span>
+            <button class="close-mobile-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
         <ul class="nav-links">
             <li class="active" onclick="navigate('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> ملخص الأداء</li>
             <li onclick="navigate('kanban', this)"><i class="fa-solid fa-list-check"></i> إدارة المهام</li>
@@ -437,6 +403,8 @@
             <button onclick="document.getElementById('importFile').click()" class="btn-sidebar btn-fill"><i class="fa-solid fa-upload"></i> استعادة البيانات</button>
         </div>
     </aside>
+
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
 
     <main class="main-wrapper" id="mainWrapper">
         
@@ -663,9 +631,12 @@
         document.addEventListener('DOMContentLoaded', async () => {
             checkTheme();
 
-            // إغلاق القائمة الجانبية تلقائياً في شاشات الهواتف عند تحميل الصفحة
+            // إغلاق القائمة تلقائياً في الشاشات الصغيرة عند التحديث
             if (window.innerWidth <= 768) {
                 document.getElementById('sidebar').classList.add('collapsed');
+                document.getElementById('mobileOverlay').classList.remove('active');
+            } else {
+                document.getElementById('sidebar').classList.remove('collapsed');
             }
 
             try {
@@ -697,7 +668,13 @@
         });
 
         /* --- UI & Theme --- */
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+        function toggleSidebar() { 
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            if (window.innerWidth <= 768) {
+                document.getElementById('mobileOverlay').classList.toggle('active');
+            }
+        }
+        
         function navigate(pageId, element) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
@@ -705,7 +682,14 @@
             element.classList.add('active');
             document.getElementById('pageTitle').innerText = element.innerText;
             if(pageId === 'dashboard') renderDashboard();
+            
+            // إغلاق القائمة تلقائياً في الهاتف بعد اختيار صفحة
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.add('collapsed');
+                document.getElementById('mobileOverlay').classList.remove('active');
+            }
         }
+        
         function toggleTheme() {
             const isDark = document.getElementById('themeCheckbox').checked;
             document.body.classList.toggle('dark-mode', isDark);
@@ -967,13 +951,11 @@
                     });
                 }
 
-                // 🚨 استخدام الموديل gemini-2.5-flash الأحدث
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: parts }],
-                        // إجبار الخادم على الرد بصيغة JSON باستخدام responseMimeType
                         generationConfig: { responseMimeType: "application/json" }
                     })
                 });
